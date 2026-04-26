@@ -38,7 +38,7 @@ dependencies:
   go_router: ^16.2.0
   permission_handler: ^12.0.1
   shared_preferences: ^2.5.5
-  telephony: ^0.2.0
+  another_telephony: ^0.4.1
   phone_state: ^3.0.1
 
 dev_dependencies:

@@ -36,6 +36,14 @@ class SmsScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 16),
                 TextField(
+                  onChanged: controller.updatePhoneNumber,
+                  decoration: const InputDecoration(
+                    labelText: 'Phone number',
+                    hintText: 'Enter the recipient number',
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextField(
                   onChanged: controller.updateDraft,
                   decoration: const InputDecoration(
                     labelText: 'Draft message',
@@ -59,6 +67,18 @@ class SmsScreen extends ConsumerWidget {
                     state.isLoading ? 'Requesting...' : 'Request SMS permission',
                   ),
                 ),
+                const SizedBox(height: 12),
+                FilledButton.tonal(
+                  onPressed: state.isSending ? null : controller.sendSMS,
+                  child: Text(state.isSending ? 'Sending...' : 'Send SMS'),
+                ),
+                if (state.sendError != null) ...[
+                  const SizedBox(height: 12),
+                  Text(state.sendError!, style: context.textTheme.bodyMedium),
+                ] else if (state.sendSuccess) ...[
+                  const SizedBox(height: 12),
+                  Text('SMS sent successfully.', style: context.textTheme.bodyMedium),
+                ],
               ],
             ),
           ),
