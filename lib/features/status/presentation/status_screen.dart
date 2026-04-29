@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/router/app_router.dart';
@@ -47,116 +48,230 @@ class _StatusSetupScreenState extends ConsumerState<StatusSetupScreen> {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Status Setup')),
-      body: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      statusState.hasActiveStatus
-                          ? statusState.activeStatus!.title
-                          : 'No active status',
-                      style: context.textTheme.headlineSmall,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      statusState.hasActiveStatus
-                          ? statusState.activeStatus!.message
-                          : 'Pick a status preset below.',
-                    ),
-                    if (statusState.hasActiveStatus) ...[
-                      const SizedBox(height: 12),
-                      Text(
-                        'Remaining time: ${_formatDuration(statusState.remainingTime)}',
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Text('Predefined statuses', style: context.textTheme.titleMedium),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 12,
-              runSpacing: 12,
-              children: statusPresets.map((preset) {
-                return ChoiceChip(
-                  label: Text(preset.title),
-                  selected: setupState.selectedPreset.id == preset.id,
-                  onSelected: (_) => setupController.selectPreset(preset),
-                );
-              }).toList(),
-            ),
-            const SizedBox(height: 20),
-            TextFormField(
-              controller: _messageController,
-              onChanged: setupController.updateCustomMessage,
-              decoration: const InputDecoration(
-                labelText: 'Custom message',
-                hintText: 'Write the auto-reply message to send',
-                border: OutlineInputBorder(),
-              ),
-            ),
-            const SizedBox(height: 16),
-            DropdownButtonFormField<Duration>(
-              initialValue: setupState.selectedDuration,
-              decoration: const InputDecoration(
-                labelText: 'Duration',
-                border: OutlineInputBorder(),
-              ),
-              items: statusDurations.map((duration) {
-                return DropdownMenuItem<Duration>(
-                  value: duration,
-                  child: Text(_formatDurationOption(duration)),
-                );
-              }).toList(),
-              onChanged: (duration) {
-                if (duration != null) {
-                  setupController.selectDuration(duration);
-                }
-              },
-            ),
-            const SizedBox(height: 16),
-            FilledButton(
-              onPressed: () {
-                setupController.saveAndActivateStatus();
-                context.go(AppRoutes.home);
-              },
-              child: const Text('Save + Activate status'),
-            ),
-            const SizedBox(height: 12),
-            OutlinedButton(
-              onPressed: statusState.hasActiveStatus
-                  ? ref.read(statusControllerProvider.notifier).deactivateStatus
-                  : null,
-              child: const Text('Deactivate status'),
-            ),
-            const SizedBox(height: 24),
-            Wrap(
-              spacing: 12,
-              runSpacing: 12,
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFFEFF8F9), Color(0xFFF3F7FB)],
+          ),
+        ),
+        child: SafeArea(
+          top: false,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                OutlinedButton(
-                  onPressed: () => context.go(AppRoutes.home),
-                  child: const Text('Back to home'),
+                Text(
+                  'Build your status',
+                  style: context.textTheme.headlineMedium,
                 ),
-                OutlinedButton(
-                  onPressed: () => context.go(AppRoutes.settings),
-                  child: const Text('Open settings'),
+                const SizedBox(height: 8),
+                Text(
+                  'Pick a preset, tune the message, and launch it. Disabling stays on home for faster control.',
+                  style: context.textTheme.bodyLarge?.copyWith(
+                    color: const Color(0xFF5B6B75),
+                  ),
+                ),
+                const SizedBox(height: 24),
+                Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(32),
+                    gradient: const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [Color(0xFF0F766E), Color(0xFF155E75)],
+                    ),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.14),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            statusState.hasActiveStatus
+                                ? 'Current live status'
+                                : 'Preview',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 18),
+                        Text(
+                          setupState.selectedPreset.title,
+                          style: context.textTheme.headlineSmall?.copyWith(
+                            color: Colors.white,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          setupState.customMessage.trim().isEmpty
+                              ? setupState.selectedPreset.defaultMessage
+                              : setupState.customMessage.trim(),
+                          style: context.textTheme.bodyLarge?.copyWith(
+                            color: Colors.white.withValues(alpha: 0.9),
+                            height: 1.35,
+                          ),
+                        ),
+                        const SizedBox(height: 18),
+                        Text(
+                          'Duration: ${_formatDurationOption(setupState.selectedDuration)}',
+                          style: context.textTheme.titleMedium?.copyWith(
+                            color: Colors.white,
+                          ),
+                        ),
+                        if (statusState.hasActiveStatus) ...[
+                          const SizedBox(height: 8),
+                          Text(
+                            'Live timer: ${_formatDuration(statusState.remainingTime)}',
+                            style: context.textTheme.bodyMedium?.copyWith(
+                              color: Colors.white.withValues(alpha: 0.88),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 18),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Choose a preset', style: context.textTheme.titleLarge),
+                        const SizedBox(height: 8),
+                        Text(
+                          'Start with a quick scenario, then customize the message below.',
+                          style: context.textTheme.bodyMedium?.copyWith(
+                            color: const Color(0xFF60707A),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        Wrap(
+                          spacing: 12,
+                          runSpacing: 12,
+                          children: statusPresets.map((preset) {
+                            final isSelected =
+                                setupState.selectedPreset.id == preset.id;
+                            return ChoiceChip(
+                              avatar: FaIcon(
+                                _iconForPreset(preset.id),
+                                size: 18,
+                                color: isSelected
+                                    ? context.colors.onPrimaryContainer
+                                    : const Color(0xFF4F6270),
+                              ),
+                              label: Text(preset.title),
+                              selected: isSelected,
+                              onSelected: (_) => setupController.selectPreset(preset),
+                            );
+                          }).toList(),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 18),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Message & timer', style: context.textTheme.titleLarge),
+                        const SizedBox(height: 16),
+                        TextFormField(
+                          controller: _messageController,
+                          minLines: 3,
+                          maxLines: 5,
+                          onChanged: setupController.updateCustomMessage,
+                          decoration: const InputDecoration(
+                            labelText: 'Custom message',
+                            hintText: 'Write the auto-reply message to send',
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        DropdownButtonFormField<Duration>(
+                          initialValue: setupState.selectedDuration,
+                          decoration: const InputDecoration(
+                            labelText: 'Duration',
+                          ),
+                          items: statusDurations.map((duration) {
+                            return DropdownMenuItem<Duration>(
+                              value: duration,
+                              child: Text(_formatDurationOption(duration)),
+                            );
+                          }).toList(),
+                          onChanged: (duration) {
+                            if (duration != null) {
+                              setupController.selectDuration(duration);
+                            }
+                          },
+                        ),
+                        const SizedBox(height: 18),
+                        FilledButton.icon(
+                          onPressed: () {
+                            setupController.saveAndActivateStatus();
+                            context.go(AppRoutes.home);
+                          },
+                          icon: const FaIcon(FontAwesomeIcons.rocket),
+                          label: const Text('Save and activate'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 18),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () => context.go(AppRoutes.home),
+                        child: const Text('Back to home'),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () => context.go(AppRoutes.settings),
+                        child: const Text('Open settings'),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
-          ],
+          ),
         ),
       ),
     );
+  }
+
+  static IconData _iconForPreset(String id) {
+    switch (id) {
+      case 'driving':
+        return FontAwesomeIcons.carSide;
+      case 'meeting':
+        return FontAwesomeIcons.userGroup;
+      case 'sleeping':
+        return FontAwesomeIcons.moon;
+      default:
+        return FontAwesomeIcons.circleDot;
+    }
   }
 
   String _formatDuration(Duration duration) {

@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../../core/constants/app_constants.dart';
 import '../../../core/utils/context_extensions.dart';
 import '../application/call_handler_controller.dart';
 
@@ -20,7 +18,7 @@ class CallHandlerScreen extends ConsumerWidget {
     };
 
     return Scaffold(
-      appBar: AppBar(title: const Text(AppConstants.callHandlerFeatureTitle)),
+      appBar: AppBar(title: const Text('Call Handler')),
       body: Padding(
         padding: const EdgeInsets.all(20),
         child: Card(

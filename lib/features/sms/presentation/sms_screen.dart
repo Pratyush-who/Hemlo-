@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/constants/app_constants.dart';
 import '../../../core/utils/context_extensions.dart';
 import '../application/sms_controller.dart';
 
@@ -20,7 +19,7 @@ class SmsScreen extends ConsumerWidget {
     };
 
     return Scaffold(
-      appBar: AppBar(title: const Text(AppConstants.smsFeatureTitle)),
+      appBar: AppBar(title: const Text('SMS')),
       body: Padding(
         padding: const EdgeInsets.all(20),
         child: Card(
